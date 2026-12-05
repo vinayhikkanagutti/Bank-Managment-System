@@ -1,0 +1,6 @@
+{
+  "name": "Apex Crest Bank — Bank Management System",
+  "description": "Full-stack Bank Management System with a modular C HTTP backend, CSV file persistence, and an interactive banking operations dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

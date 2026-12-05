@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Crest Bank — Bank Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark">Apex Crest Bank</span>
+        <button class="sidebar-close-btn" id="closeSidebarBtn" aria-label="Close navigation">&times;</button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary Navigation">
+        <div class="nav-group-label">Overview</div>
+        <button class="nav-item active" data-section="dashboard">Dashboard</button>
+
+        <div class="nav-group-label">Account Management</div>
+        <button class="nav-item" data-section="create">Create Account</button>
+        <button class="nav-item" data-section="accounts">All Accounts</button>
+        <button class="nav-item" data-section="search">Search Account</button>
+        <button class="nav-item" data-section="balance">Balance Enquiry</button>
+        <button class="nav-item" data-section="update">Update Account</button>
+        <button class="nav-item" data-section="delete">Delete Account</button>
+
+        <div class="nav-group-label">Transactions</div>
+        <button class="nav-item" data-section="deposit">Deposit Money</button>
+        <button class="nav-item" data-section="withdraw">Withdraw Money</button>
+        <button class="nav-item" data-section="transfer">Money Transfer</button>
+        <button class="nav-item" data-section="history">Transaction History</button>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button class="menu-toggle-btn" id="openSidebarBtn" aria-label="Open menu">&#9776;</button>
+          <div class="breadcrumb">
+            <span>Bank Management</span>
+            <span class="sep">/</span>
+            <strong id="pageTitle">Dashboard</strong>
+          </div>
+        </div>
+        <div class="top-bar-right">
+          <button class="btn btn-primary" id="headerCreateBtn">New Account</button>
+        </div>
+      </header>
+
+      <main class="content-viewport">
+        <!-- 1. Dashboard Overview -->
+        <section class="view-section active" id="section-dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Accounts</div>
+              <div class="kpi-value tabular" id="statTotalAccounts">0</div>
+              <div class="kpi-meta" id="statAccountMix">0 Savings · 0 Current</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Bank Liquidity</div>
+              <div class="kpi-value tabular" id="statTotalBalance">0.00</div>
+              <div class="kpi-meta">Combined customer deposits</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Deposits</div>
+              <div class="kpi-value tabular" id="statTotalDeposits">0.00</div>
+              <div class="kpi-meta">Cumulative inflow volume</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Transactions Logged</div>
+              <div class="kpi-value tabular" id="statTotalTransactions">0</div>
+              <div class="kpi-meta" id="statOutflowMix">Withdrawals &amp; transfers</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Recent Transactions</h2>
+              <button class="btn btn-secondary btn-sm" data-goto="history">View All History</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Txn ID</th>
+                    <th>Account</th>
+                    <th>Type</th>
+                    <th class="num">Amount</th>
+                    <th class="num">Balance After</th>
+                    <th>Timestamp</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTransactionsBody">
+                  <tr><td colspan="7" class="empty-cell">Loading transactions...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Create Account -->
+        <section class="view-section" id="section-create">
+          <div class="panel form-panel">
+            <div class="panel-header">
+              <h2>Open New Customer Account</h2>
+            </div>
+            <form id="createAccountForm" class="form-grid">
+              <div class="form-group">
+                <label for="createAccNumber">Generated Account Number</label>
+                <div class="input-with-btn">
+                  <input type="text" id="createAccNumber" class="mono" readonly required />
+                  <button type="button" class="btn btn-secondary" id="regenerateAccNoBtn">Refresh</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="createType">Account Type</label>
+                <select id="createType" required>
+                  <option value="Savings">Savings</option>
+                  <option value="Current">Current</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="createName">Customer Full Name</label>
+                <input type="text" id="createName" placeholder="e.g., Arjun Mehta" required />
+              </div>
+              <div class="form-group">
+                <label for="createAge">Age (18 - 120)</label>
+                <input type="number" id="createAge" min="18" max="120" placeholder="25" required />
+              </div>
+              <div class="form-group">
+                <label for="createPhone">Phone Number</label>
+                <input type="text" id="createPhone" placeholder="9876543210" required />
+              </div>
+              <div class="form-group">
+                <label for="createDeposit">Initial Deposit</label>
+                <input type="number" id="createDeposit" min="0" step="0.01" placeholder="5000.00" required />
+              </div>
+              <div class="form-group full-width">
+                <label for="createAddress">Residential Address</label>
+                <input type="text" id="createAddress" placeholder="House No, Street, City, State" required />
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" class="btn btn-primary">Create Account</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. Deposit Money -->
+        <section class="view-section" id="section-deposit">
+          <div class="panel form-panel">
+            <div class="panel-header">
+              <h2>Deposit Money</h2>
+            </div>
+            <form id="depositForm" class="form-grid">
+              <div class="form-group">
+                <label for="depositAccNo">Account Number</label>
+                <input type="number" id="depositAccNo" class="mono" placeholder="1001001001" required />
+              </div>
+              <div class="form-group">
+                <label for="depositAmount">Deposit Amount</label>
+                <input type="number" id="depositAmount" min="0.01" step="0.01" placeholder="2500.00" required />
+              </div>
+              <div class="form-group full-width">
+                <label for="depositNote">Reference Note (Optional)</label>
+                <input type="text" id="depositNote" placeholder="Cash counter deposit" />
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" class="btn btn-primary">Process Deposit</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 4. Withdraw Money -->
+        <section class="view-section" id="section-withdraw">
+          <div class="panel form-panel">
+            <div class="panel-header">
+              <h2>Withdraw Money</h2>
+            </div>
+            <form id="withdrawForm" class="form-grid">
+              <div class="form-group">
+                <label for="withdrawAccNo">Account Number</label>
+                <input type="number" id="withdrawAccNo" class="mono" placeholder="1001001001" required />
+              </div>
+              <div class="form-group">
+                <label for="withdrawAmount">Withdrawal Amount</label>
+                <input type="number" id="withdrawAmount" min="0.01" step="0.01" placeholder="1000.00" required />
+              </div>
+              <div class="form-group full-width">
+                <label for="withdrawNote">Reference Note (Optional)</label>
+                <input type="text" id="withdrawNote" placeholder="ATM / Counter withdrawal" />
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" class="btn btn-primary">Process Withdrawal</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 5. Balance Enquiry -->
+        <section class="view-section" id="section-balance">
+          <div class="panel form-panel">
+            <div class="panel-header">
+              <h2>Balance Enquiry</h2>
+            </div>
+            <form id="balanceForm" class="inline-lookup">
+              <input type="number" id="balanceAccNo" class="mono" placeholder="Enter Account Number (e.g., 1001001001)" required />
+              <button type="submit" class="btn btn-primary">Check Balance</button>
+            </form>
+            <div id="balanceResult" class="result-card hidden"></div>
+          </div>
+        </section>
+
+        <!-- 6. Search Account -->
+        <section class="view-section" id="section-search">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Search Customer Account</h2>
+            </div>
+            <form id="searchForm" class="inline-lookup">
+              <input type="number" id="searchAccNo" class="mono" placeholder="Enter Account Number (e.g., 1001001002)" required />
+              <button type="submit" class="btn btn-primary">Search Account</button>
+            </form>
+            <div id="searchResult" class="result-card hidden"></div>
+          </div>
+        </section>
+
+        <!-- 7. Money Transfer -->
+        <section class="view-section" id="section-transfer">
+          <div class="panel form-panel">
+            <div class="panel-header">
+              <h2>Fund Transfer</h2>
+            </div>
+            <form id="transferForm" class="form-grid">
+              <div class="form-group">
+                <label for="transferSender">Sender Account Number</label>
+                <input type="number" id="transferSender" class="mono" placeholder="1001001002" required />
+              </div>
+              <div class="form-group">
+                <label for="transferReceiver">Receiver Account Number</label>
+                <input type="number" id="transferReceiver" class="mono" placeholder="1001001003" required />
+              </div>
+              <div class="form-group">
+                <label for="transferAmount">Transfer Amount</label>
+                <input type="number" id="transferAmount" min="0.01" step="0.01" placeholder="1500.00" required />
+              </div>
+              <div class="form-group">
+                <label for="transferNote">Remarks (Optional)</label>
+                <input type="text" id="transferNote" placeholder="Monthly rent / invoice" />
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" class="btn btn-primary">Transfer Funds</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 8. Display All Accounts -->
+        <section class="view-section" id="section-accounts">
+          <div class="panel">
+            <div class="panel-header wrap">
+              <h2>All Registered Accounts</h2>
+              <div class="toolbar">
+                <input type="text" id="accountsSearchInput" placeholder="Filter by name, account no, phone..." />
+                <select id="accountsTypeFilter">
+                  <option value="All">All Types</option>
+                  <option value="Savings">Savings</option>
+                  <option value="Current">Current</option>
+                </select>
+                <button class="btn btn-secondary" id="refreshAccountsBtn">Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Account No</th>
+                    <th>Customer Name</th>
+                    <th class="num">Age</th>
+                    <th>Phone</th>
+                    <th>Type</th>
+                    <th class="num">Balance</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="allAccountsBody">
+                  <tr><td colspan="8" class="empty-cell">Loading accounts...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. Update Account -->
+        <section class="view-section" id="section-update">
+          <div class="panel form-panel">
+            <div class="panel-header">
+              <h2>Update Customer Information</h2>
+            </div>
+            <form id="updateLookupForm" class="inline-lookup">
+              <input type="number" id="updateLookupAccNo" class="mono" placeholder="Enter Account Number to Load" required />
+              <button type="submit" class="btn btn-secondary">Load Account</button>
+            </form>
+            <form id="updateAccountForm" class="form-grid hidden">
+              <input type="hidden" id="updateAccNumber" />
+              <div class="form-group">
+                <label for="updateName">Customer Name</label>
+                <input type="text" id="updateName" required />
+              </div>
+              <div class="form-group">
+                <label for="updateAge">Age</label>
+                <input type="number" id="updateAge" min="18" max="120" required />
+              </div>
+              <div class="form-group">
+                <label for="updatePhone">Phone Number</label>
+                <input type="text" id="updatePhone" required />
+              </div>
+              <div class="form-group">
+                <label for="updateType">Account Type</label>
+                <select id="updateType" required>
+                  <option value="Savings">Savings</option>
+                  <option value="Current">Current</option>
+                </select>
+              </div>
+              <div class="form-group full-width">
+                <label for="updateAddress">Address</label>
+                <input type="text" id="updateAddress" required />
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 10. Delete Account -->
+        <section class="view-section" id="section-delete">
+          <div class="panel form-panel">
+            <div class="panel-header">
+              <h2>Close &amp; Delete Account</h2>
+            </div>
+            <form id="deleteLookupForm" class="inline-lookup">
+              <input type="number" id="deleteLookupAccNo" class="mono" placeholder="Enter Account Number to Verify" required />
+              <button type="submit" class="btn btn-secondary">Verify Account</button>
+            </form>
+            <div id="deleteVerifyCard" class="result-card hidden"></div>
+          </div>
+        </section>
+
+        <!-- 11. Transaction History -->
+        <section class="view-section" id="section-history">
+          <div class="panel">
+            <div class="panel-header wrap">
+              <h2>Transaction History</h2>
+              <div class="toolbar">
+                <input type="number" id="historyAccFilter" class="mono" placeholder="Account number (optional)" />
+                <select id="historyTypeFilter">
+                  <option value="ALL">All Types</option>
+                  <option value="DEPOSIT">Deposit</option>
+                  <option value="WITHDRAW">Withdraw</option>
+                  <option value="TRANSFER">Transfer</option>
+                </select>
+                <button class="btn btn-secondary" id="historyFilterBtn">Apply Filter</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Txn ID</th>
+                    <th>Account No</th>
+                    <th>Target Account</th>
+                    <th>Type</th>
+                    <th class="num">Amount</th>
+                    <th class="num">Balance After</th>
+                    <th>Timestamp</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody">
+                  <tr><td colspan="8" class="empty-cell">Loading transactions...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+accountNumber,name,age,phone,address,accountType,balance,createdAt
+1001001001,Aarav Sharma,28,9876543210,"42 MG Road, Bengaluru, Karnataka",Savings,85400.00,2026-11-10 09:15:00
+1001001002,Priya Nair,34,9845123456,"18 Marine Drive, Kochi, Kerala",Current,245000.50,2026-11-12 11:30:00
+1001001003,Rohan Kulkarni,24,9765432109,"7 FC Road, Pune, Maharashtra",Savings,32750.00,2026-11-15 14:20:00
+1001001004,Meera Iyer,41,9900112233,"104 Anna Salai, Chennai, Tamil Nadu",Current,512900.00,2026-11-18 10:05:00
+1001001005,Vikram Patel,31,9825098765,"29 CG Road, Ahmedabad, Gujarat",Savings,64200.75,2026-11-22 16:45:00
+1001001006,Ananya Verma,26,9811223344,"55 Connaught Place, New Delhi",Savings,41800.00,2026-11-28 13:10:00
